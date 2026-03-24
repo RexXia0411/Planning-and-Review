@@ -1,0 +1,105 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return true; // Allow all for "no login" mode
+    }
+    function isOwner(uid) {
+      return uid == 'guest-user' || (request.auth != null && request.auth.uid == uid);
+    }
+    function isDocOwner() {
+      return resource.data.uid == 'guest-user' || (request.auth != null && request.auth.uid == resource.data.uid);
+    }
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) || 
+             request.resource.data.uid == 'guest-user' || 
+             (request.auth != null && request.resource.data.uid == request.auth.uid);
+    }
+    function uidNotModified() {
+      return !('uid' in request.resource.data) || 
+             request.resource.data.uid == resource.data.uid;
+    }
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    function isValidTodo(data) {
+      return hasOnlyAllowedFields(['uid', 'text', 'completed', 'date', 'createdAt']) &&
+             data.uid is string &&
+             data.text is string && data.text.size() > 0 && data.text.size() < 1000 &&
+             data.completed is bool &&
+             data.date is string && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             data.createdAt is timestamp;
+    }
+    function isValidNoteCategory(data) {
+      return hasOnlyAllowedFields(['uid', 'name', 'createdAt']) &&
+             data.uid is string &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.createdAt is timestamp;
+    }
+    function isValidNote(data) {
+      return hasOnlyAllowedFields(['uid', 'categoryId', 'content', 'createdAt']) &&
+             data.uid is string &&
+             data.categoryId is string &&
+             data.content is string && data.content.size() > 0 && data.content.size() < 5000 &&
+             data.createdAt is timestamp;
+    }
+    function isValidDailyReview(data) {
+      return hasOnlyAllowedFields(['uid', 'date', 'whatDone', 'whatLearned', 'problems', 'createdAt']) &&
+             data.uid is string &&
+             data.date is string && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             data.whatDone is string && data.whatDone.size() < 5000 &&
+             data.whatLearned is string && data.whatLearned.size() < 5000 &&
+             data.problems is string && data.problems.size() < 5000 &&
+             data.createdAt is timestamp;
+    }
+    function isValidWeeklyReview(data) {
+      return hasOnlyAllowedFields(['uid', 'weekStart', 'growthPoints', 'confusions', 'createdAt']) &&
+             data.uid is string &&
+             data.weekStart is string && data.weekStart.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             data.growthPoints is string && data.growthPoints.size() < 5000 &&
+             data.confusions is string && data.confusions.size() < 5000 &&
+             data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    match /todos/{todoId} {
+      allow read: if isDocOwner();
+      allow create: if isOwner(request.resource.data.uid) && isValidTodo(request.resource.data);
+      allow update: if isDocOwner() && uidNotModified() && isValidTodo(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+    match /noteCategories/{categoryId} {
+      allow read: if isDocOwner();
+      allow create: if isOwner(request.resource.data.uid) && isValidNoteCategory(request.resource.data);
+      allow update: if isDocOwner() && uidNotModified() && isValidNoteCategory(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+    match /notes/{noteId} {
+      allow read: if isDocOwner();
+      allow create: if isOwner(request.resource.data.uid) && isValidNote(request.resource.data);
+      allow update: if isDocOwner() && uidNotModified() && isValidNote(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+    match /dailyReviews/{reviewId} {
+      allow read: if isDocOwner();
+      allow create: if isOwner(request.resource.data.uid) && isValidDailyReview(request.resource.data);
+      allow update: if isDocOwner() && uidNotModified() && isValidDailyReview(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+    match /weeklyReviews/{reviewId} {
+      allow read: if isDocOwner();
+      allow create: if isOwner(request.resource.data.uid) && isValidWeeklyReview(request.resource.data);
+      allow update: if isDocOwner() && uidNotModified() && isValidWeeklyReview(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+  }
+}

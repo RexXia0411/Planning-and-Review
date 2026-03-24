@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "Todo": {
+      "title": "Todo",
+      "description": "A task with a specific date.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Owner UID" },
+        "text": { "type": "string", "description": "Task description" },
+        "completed": { "type": "boolean", "description": "Completion status" },
+        "date": { "type": "string", "format": "date", "description": "Target date (YYYY-MM-DD)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["uid", "text", "completed", "date", "createdAt"]
+    },
+    "NoteCategory": {
+      "title": "NoteCategory",
+      "description": "A category for notes.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Owner UID" },
+        "name": { "type": "string", "description": "Category name" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["uid", "name", "createdAt"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "A quick note.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Owner UID" },
+        "categoryId": { "type": "string", "description": "Category ID" },
+        "content": { "type": "string", "description": "Note content" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["uid", "categoryId", "content", "createdAt"]
+    },
+    "DailyReview": {
+      "title": "DailyReview",
+      "description": "Daily reflection.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Owner UID" },
+        "date": { "type": "string", "format": "date", "description": "Review date (YYYY-MM-DD)" },
+        "whatDone": { "type": "string", "description": "What was done" },
+        "whatLearned": { "type": "string", "description": "What was learned" },
+        "problems": { "type": "string", "description": "Problems encountered" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["uid", "date", "whatDone", "whatLearned", "problems", "createdAt"]
+    },
+    "WeeklyReview": {
+      "title": "WeeklyReview",
+      "description": "Weekly reflection.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Owner UID" },
+        "weekStart": { "type": "string", "format": "date", "description": "Week start date (YYYY-MM-DD)" },
+        "growthPoints": { "type": "string", "description": "Growth points" },
+        "confusions": { "type": "string", "description": "Confusions" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["uid", "weekStart", "growthPoints", "confusions", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/todos/{todoId}": { "schema": "Todo", "description": "User tasks" },
+    "/noteCategories/{categoryId}": { "schema": "NoteCategory", "description": "User note categories" },
+    "/notes/{noteId}": { "schema": "Note", "description": "User notes" },
+    "/dailyReviews/{reviewId}": { "schema": "DailyReview", "description": "User daily reviews" },
+    "/weeklyReviews/{reviewId}": { "schema": "WeeklyReview", "description": "User weekly reviews" }
+  }
+}
